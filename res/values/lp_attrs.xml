@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="privacy_icon_button" />
+    <declare-styleable name="LevelPlayBannerAdView">
+        <attr name="adSize" format="string" />
+        <attr name="adUnitId" format="string" />
+        <attr name="bidFloor" format="float" />
+    </declare-styleable>
+</resources>
