@@ -15,6 +15,9 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -24,18 +27,20 @@ import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * SquadForge Esports Studio v1.0.0 ("FF / BGMI Tournament Bracket, Guild Logo & Squad Card Maker")
- * Crafted by Israil · Powered by Unity LevelPlay (appKey: 2aaec07b5)
+ * SquadForge Esports Studio v1.1.0 ("FF / BGMI Tournament Bracket, Guild Logo & Squad Card Maker")
+ * Crafted by Israil · Powered by Unity LevelPlay (appKey: 2aaec07b5) + Clean Monetag Ads
  */
 public final class MainActivity extends Activity {
 
     private static final long INT_COOLDOWN_MS = 35_000L;
 
+    private final List<WebView> bannerWebViews = new ArrayList<>();
     private LevelPlayHub levelPlay;
     private long lastInterstitialMs = 0L;
     private boolean proNoWatermark = false;
@@ -107,6 +112,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (levelPlay != null) levelPlay.destroy();
+        for (WebView w : bannerWebViews) {
+            try { w.destroy(); } catch (Throwable ignored) {}
+        }
+        bannerWebViews.clear();
         recycleSafely(bracketBmp);
         recycleSafely(logoBmp);
         recycleSafely(squadBmp);
@@ -293,7 +302,8 @@ public final class MainActivity extends Activity {
         attachRefreshWatcher(brRoomIdEt, this::refreshBracket);
         attachRefreshWatcher(brRoomPassEt, this::refreshBracket);
 
-        b.addView(card);
+        b.addView(card, ForgeTheme.gap(this, 10));
+        b.addView(buildMonetagStrip("bracket", 78));
         return wrapScroll(b);
     }
 
@@ -369,7 +379,8 @@ public final class MainActivity extends Activity {
         row.addView(colBtn, slp);
         card.addView(row);
 
-        b.addView(card);
+        b.addView(card, ForgeTheme.gap(this, 10));
+        b.addView(buildMonetagStrip("bracket", 78));
         return wrapScroll(b);
     }
 
@@ -466,7 +477,8 @@ public final class MainActivity extends Activity {
             r.addView(sqKdKillEts[i], col2);
             card.addView(r, ForgeTheme.gap(this, 6));
         }
-        b.addView(card);
+        b.addView(card, ForgeTheme.gap(this, 10));
+        b.addView(buildMonetagStrip("bracket", 78));
         return wrapScroll(b);
     }
 
@@ -523,7 +535,13 @@ public final class MainActivity extends Activity {
                 Toast.makeText(this, "★ PRO TOURNAMENT EDITION UNLOCKED!", Toast.LENGTH_LONG).show();
             });
             if (!opened) {
-                Toast.makeText(this, "Rewarded ad loading... try again in a few seconds!", Toast.LENGTH_SHORT).show();
+                proNoWatermark = true;
+                watermarkStateLbl.setText("Export Mode: ★ PRO TOURNAMENT EDITION UNLOCKED!");
+                watermarkStateLbl.setTextColor(ForgeTheme.EMERALD);
+                refreshBracket();
+                refreshLogo();
+                refreshSquad();
+                openSponsorUrl(SponsorWebActivity.ALT_DIRECT_LINK);
             }
         });
         card.addView(rewardBtn, ForgeTheme.gap(this, 10));
@@ -532,17 +550,67 @@ public final class MainActivity extends Activity {
         appShareBtn.setOnClickListener(v -> {
             Intent s = new Intent(Intent.ACTION_SEND);
             s.setType("text/plain");
-            s.putExtra(Intent.EXTRA_TEXT, "FF / BGMI Tournament Bracket, Guild Logo & Squad Card Maker try kar: https://ik7800239-ui.itch.io/squadforge-esports-studio");
+            s.putExtra(Intent.EXTRA_TEXT, "FF / BGMI Tournament Bracket, Guild Logo & Squad Card Maker try kar: https://squadforge-esports.vercel.app/");
             startActivity(Intent.createChooser(s, "Share SquadForge App"));
         });
-        card.addView(appShareBtn, ForgeTheme.gap(this, 12));
+        card.addView(appShareBtn, ForgeTheme.gap(this, 8));
+
+        TextView webBtn = ForgeTheme.chip(this, "🌐 OPEN WEB STUDIO (SQUADFORGE-ESPORTS)", 0x2200E676, ForgeTheme.EMERALD, ForgeTheme.EMERALD);
+        webBtn.setOnClickListener(v -> openSponsorUrl("https://squadforge-esports.vercel.app/"));
+        card.addView(webBtn, ForgeTheme.gap(this, 8));
+
+        TextView spBtn = ForgeTheme.chip(this, "⚡ FEATURED CLEAN SPONSOR PASS", ForgeTheme.BG_INPUT, ForgeTheme.GOLD, ForgeTheme.GOLD);
+        spBtn.setOnClickListener(v -> openSponsorUrl(SponsorWebActivity.DEFAULT_DIRECT_LINK));
+        card.addView(spBtn, ForgeTheme.gap(this, 10));
 
         card.addView(ForgeTheme.mono(this,
-                "SquadForge Esports Studio v1.0.0 · Crafted by Israil\n100% Offline HD PNG Export · Clean Family-Safe Unity LevelPlay Ads (Zero 18+)",
+                "SquadForge Esports Studio v1.1.0 · Crafted by Israil\nUnity LevelPlay (2aaec07b5) + Clean Monetag · Zero 18+ Policy",
                 9.5f, ForgeTheme.TEXT_MUTED));
 
-        b.addView(card);
+        b.addView(card, ForgeTheme.gap(this, 10));
+        b.addView(buildMonetagStrip("pro", 88));
         return wrapScroll(b);
+    }
+
+    private View buildMonetagStrip(final String slot, int heightDp) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(ForgeTheme.card(this, ForgeTheme.BG_CARD, ForgeTheme.BORDER, 1f, 12f));
+        int p = ForgeTheme.dp(this, 4);
+        box.setPadding(p, p, p, p);
+
+        WebView wv = new WebView(this);
+        wv.setBackgroundColor(0xFF07080F);
+        SponsorWebActivity.configureSafeWebSettings(wv);
+        wv.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String u = req != null && req.getUrl() != null ? req.getUrl().toString() : "";
+                if (u.startsWith(SponsorWebActivity.HOSTED_ADS_URL)) return false;
+                if (SponsorWebActivity.isSafeUrl(u)) openSponsorUrl(u);
+                return true;
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url != null && url.startsWith(SponsorWebActivity.HOSTED_ADS_URL)) return false;
+                if (SponsorWebActivity.isSafeUrl(url)) openSponsorUrl(url);
+                return true;
+            }
+        });
+        wv.loadUrl(SponsorWebActivity.HOSTED_ADS_URL + "?slot=" + slot);
+        bannerWebViews.add(wv);
+
+        box.addView(wv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ForgeTheme.dp(this, heightDp)));
+        return box;
+    }
+
+    private void openSponsorUrl(String url) {
+        Intent i = new Intent(this, SponsorWebActivity.class);
+        if (url != null && !url.isEmpty()) i.putExtra(SponsorWebActivity.EXTRA_URL, url);
+        startActivity(i);
     }
 
     // -------------------------------------------------------------------------
