@@ -15,7 +15,7 @@ ECJ_CP = "/usr/share/java/eclipse-jdt-core-compiler-batch.jar:/usr/share/java/ec
 LIBS_DIR = ROOT / "libs"
 BUILD = ROOT / "build"
 OUT_DIR = ROOT / "out"
-APK_NAME = "SquadForge-Esports-v1.0.0.apk"
+APK_NAME = "SquadForge-Esports-v1.1.0.apk"
 KEYSTORE = ROOT / "squadforge-release.jks"
 
 
