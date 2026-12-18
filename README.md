@@ -1,8 +1,12 @@
-# SquadForge Esports Studio (`v1.0.0`)
+# SquadForge Esports Studio (`v1.1.0`)
 
 **FF & BGMI Tournament Bracket, Guild Logo & Squad Card Maker APK — Crafted by Israil**
 
-Android 7.0–15 (`minSdk 24` / `targetSdk 33`) native APK built with zero-bloat Canvas HD PNG export + WhatsApp/Telegram 1-tap sharing + **Unity LevelPlay Mediation (`9.8.0`, `appKey: 2aaec07b5`)**.
+- **Live Web Studio + APK Hub:** https://squadforge-esports.vercel.app/
+- **GitHub Release:** https://github.com/ik7800239-ui/squadforge-esports-studio/releases/latest
+- **itch.io Page:** https://ik7800239-ui.itch.io/squadforge-esports-studio
+
+Android 7.0–15 (`minSdk 24` / `targetSdk 33`) native APK built with zero-bloat Canvas HD PNG export + WhatsApp/Telegram 1-tap sharing + **Unity LevelPlay (`2aaec07b5`) + Clean Monetag (`Zero 18+ / Zero Popunder`)**.
 
 ## Features
 - **Tournament Bracket + Custom Room Card (`1440×960` PNG):** 8-Team Knockout Tree (FF Max CS/BR, BGMI TDM/Erangel), Custom Room ID & Password box, Prize Pool tag, 1-tap Matchup Shuffler, Winner selector, and 6 Neon Themes.
